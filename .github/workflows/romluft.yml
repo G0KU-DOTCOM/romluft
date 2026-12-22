@@ -1,0 +1,23 @@
+name: Romluft tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Model checks
+        run: |
+          node test.cjs
+          node recognition.test.cjs
+          node co2.test.cjs
+          node spatial.test.cjs
+      - name: Browser integration
+        run: |
+          python3 -m venv "$RUNNER_TEMP/checks"
+          "$RUNNER_TEMP/checks/bin/pip" install --quiet selenium==4.29.0
+          "$RUNNER_TEMP/checks/bin/python" browser_test.py
