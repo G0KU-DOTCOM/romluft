@@ -43,3 +43,11 @@ Den manuelle tellingen omfatter adskilte innvendige soner, inkludert bad, gang o
 Sammenligningen bruker forrige versjon (baa4a66) og den nye gjenkjenningen med standardinnstillinger på lokalt dekodede bilder på 1600 × 1200 piksler. Samme manuelle utsnitt i begge versjoner ga også 5 / 4 og 4 / 4 med ny kode. På Rælingen-tegningen ga den gamle metoden utslag ved et vindu i stedet for passasjen ved entréen. «Sperr område» kan brukes over nedre høyre hjørne utenfor leiligheten. Sperrede celler behandles som tette vegger og trekkes fra volumet. Kontroller alltid yttergrensen og bruk «Visk ut» ved behov.
 
 Begge tegningene ble brukt under utviklingen. Resultatene sier lite om andre tegninger. Riktig antall garanterer verken nøyaktig geometri eller fysisk riktig luftstrøm. Originalbildene følger ikke med i prosjektet.
+
+## [Stresstest av klasserom](https://g0ku-dotcom.github.io/romluft/classroom.html)
+
+Test 0–40 elever, 0–2 lærere og 0–4 vinduer gjennom to skoletimer med pause. Sammenlign lukkede vinduer, lufting i pausen og kontinuerlig lufting med samme personbelastning. Velg om alle går ut i pausen. Klikk i tabellen eller på en knapp for å følge en kurve.
+
+Modellen er separat fra 2D-planen og antar full omblanding. Med volum V i m³, utslipp G i L/min og uteluft Q i m³/h beregnes endringen i ppm per minutt som 1000 G/V + Q (C_ute − C)/(60 V). Løsningen er analytisk på hvert tidsintervall, også ved Q = 0. Klassens plassering påvirker bare antallet. Vindustillegget er en valgt antakelse per vindu. Ingen målinger, lekkasjer eller værdata hentes automatisk.
+
+1 000 ppm er et veiledende nivå i skoler. CO₂ alene måler ikke generell luftkvalitet. Resultatene er scenarioer og kan ikke brukes til å dokumentere krav eller fastsette forsvarlig kapasitet. Se kilder i appen. Kjør `node co2.test.cjs` for beregningstestene.
