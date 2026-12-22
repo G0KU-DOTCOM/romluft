@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="nb">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Romluft · Ventilasjonsplanlegger</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f9;color:#162b41;font:14px/1.5 system-ui,sans-serif}
+header,section,aside{background:white;border:1px solid #dce4eb}header{border-width:0 0 1px}
+nav,main{width:min(1240px,94%);margin:auto}nav,.row,.tools,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+nav{height:70px}strong{font-size:22px;letter-spacing:-1px}nav span{color:#03776f;background:#def7ef;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700}
+a{color:#126768}nav a{margin-left:auto;text-decoration:none;font-weight:600}
+main{padding:26px 0;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}
+section,aside{border-radius:16px;overflow:hidden;box-shadow:0 4px 14px #16314905}
+.row{justify-content:space-between}section .row,.tools,.legend{padding:16px 20px}
+h1,h2,p{margin:0}h1{font-size:21px;letter-spacing:-.6px}h2{font-size:16px}p,small,label,summary{color:#50667a;font-size:13px}
+button,select,input,.upload{font:inherit;color:inherit;border:1px solid #d6dfe6;border-radius:8px;background:white;padding:9px 12px;cursor:pointer}
+button,.upload{font-size:13px;font-weight:600}button:hover,.upload:hover,select:hover{border-color:#14867f}
+.tools{padding-top:0;gap:6px}.tools button.active{background:#18334d;color:white;border-color:#18334d}
+#board{background-color:#0d2135;background-image:radial-gradient(#36516b 0.8px,transparent 1px);background-size:16px 16px;padding:38px 8%;position:relative}
+canvas{display:block;width:100%;aspect-ratio:1.5;outline:5px solid #d8e6ee;touch-action:none;cursor:crosshair}
+#wide,#deep{position:absolute;color:#cbdeed;font:12px monospace;left:50%;top:10px;transform:translateX(-50%)}
+#deep{left:4%;top:50%;transform:translate(-50%,-50%) rotate(-90deg)}
+.legend{font-size:12px;color:#40566b;gap:8px}.dot{width:12px;height:12px;border-radius:100%;background:#00c99f}.orange{background:#ff8746;margin-left:10px}
+.scale{background:linear-gradient(90deg,#162c50,#176399,#18bcc5);width:95px;height:8px;border-radius:5px}
+aside{padding:20px}hr{border:none;border-top:1px solid #e4eaf0;margin:18px 0}
+.fields{display:flex;gap:9px;margin:14px 0}.fields label{min-width:0;flex:1}input,select{width:100%;margin-top:5px;cursor:auto}select{cursor:pointer}
+input[type=range]{accent-color:#087e78;padding:0}b{font-size:20px;letter-spacing:-.5px}
+.primary{background:#007b73;color:white;border:0;width:100%;margin:14px 0 6px;padding:12px}.primary:hover{background:#03645f}button:disabled{opacity:.5;cursor:default}
+#out{margin-top:8px;color:#145b59}details{grid-column:1/-1;padding:0 5px}summary{cursor:pointer;font-weight:650}
+details p{max-width:850px;margin:10px 0}.upload{display:inline-block}#notice{padding:0 20px 16px}
+@media(max-width:910px){main{grid-template-columns:1fr;gap:14px;padding-top:14px}.tools,.legend,section .row{padding-left:12px;padding-right:12px}.tools button{padding:7px}.legend .scale{width:56px}nav{height:58px}#board{padding:32px 9%}#deep{left:4%}}
+</style>
+<header><nav><svg width="36" height="36" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#007b73"/><path d="M7 13H18a4 4 0 1 0-4-4M7 18H26a3 3 0 1 0-3-3M8 23H19a3 3 0 1 1-3 3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg><strong>Romluft</strong><span>BETA</span><a href="#method">Om modellen ↗</a></nav></header>
+<main>
+<section>
+<div class="row"><h1>Luftstrøm i plan</h1><button id="pause">Ⅱ &nbsp; Pause</button></div>
+<div class="tools" id="tools"><button class="active">Flytt ventiler</button><button>Tilluft</button><button>Avtrekk</button><button>Tegn vegg</button><button>Visk ut</button><button id="undo" disabled>↶ Angre</button></div>
+<div id="board"><span id="wide"></span><span id="deep"></span><canvas width="1080" height="720" aria-label="Plantegning. Dra grønn tilluft og oransje avtrekk."></canvas></div>
+<div class="legend"><i class="dot"></i>Tilluft<i class="dot orange"></i>Avtrekk<span style="margin-left:auto">Svak</span><i class="scale"></i>Sterk</div>
+<p id="notice" role="status"></p>
+</section>
+<aside>
+<div class="row"><h2>Plantegning</h2><button id="reset">Nullstill</button></div>
+<select aria-label="Eksempelplan" id="plan"><option>To rom med åpning</option><option>Åpent rom</option><option>Tre rom</option></select>
+<div class="fields"><label>Bredde (m)<input id="width" type="number" min="2" max="30" value="9" step=".1"></label><label>Dybde (m)<input id="depth" type="number" min="2" max="30" value="6" step=".1"></label><label>Høyde (m)<input id="height" type="number" min="2" max="8" value="2.7" step=".1"></label></div>
+<label class="upload">＋ Velg plantegning<input hidden id="upload" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<button hidden id="remove">Fjern</button>
+<p style="margin-top:8px">PNG, JPG eller WebP. Bildet tilpasses hele feltet. Tegn over veggene for å ta dem med.</p>
+<hr>
+<div class="row"><h2>Luftmengde</h2><output id="flow"></output></div>
+<input type="range" min="10" max="600" step="10" value="180" id="q" aria-label="Balansert luftmengde i kubikkmeter per time">
+<div class="row" style="margin-top:10px"><div><small>Luftskifte / time</small><br><b id="ach"></b></div><div><small>Jevnhet i modellen</small><br><b id="score"></b></div></div>
+<hr>
+<h2>Sammenlign plasseringer</h2>
+<p>Test om en annen plassering gir jevnere strøm ved samme luftmengde.</p>
+<button class="primary" id="find">Finn forslag →</button>
+<p id="out" aria-live="polite"></p><button hidden id="apply">Bruk forslaget</button>
+</aside>
+<details id="method"><summary>Hvordan lese resultatet · Forenklet 2D-modell</summary>
+<p>Fargene viser relativ strømstyrke på samme skala for samme rommål. Pilene viser retning. Animert bevegelse viser strømveier i illustrativt tempo. Luftmengden endrer luftskiftet, mens det relative mønsteret er uendret i denne lineære modellen.</p>
+<p>Vi løser et potensialfelt på 36 × 24 celler med én kilde og ett sluk. Vegger blokkerer hele høyden. Luftskifte er tilluft delt på fritt volum, forutsatt bare uteluft. Jevnhet er kvadrert middelverdi av strømstyrken delt på middelverdien av kvadratene. En høy verdi betyr liten relativ variasjon. Forslaget rangerer et begrenset utvalg med én ventil flyttet om gangen.</p>
+<p>Dette er en skissemodell. Den beregner ikke faktisk luftkvalitet, CO₂, trekk eller smitterisiko. Ventiltype, kastelengde, temperatur, personer, møbler og trykkforhold kan endre bildet. Ikke bruk den til dimensjonering eller dokumentasjon av forskriftskrav. <a href="https://www.dibk.no/regelverk/byggteknisk-forskrift-tek17/13/i/13-1">DiBK om ventilasjon</a> · <a href="https://github.com/G0KU-DOTCOM/romluft">Kildekode</a></p>
+<p>Bildet behandles lokalt i nettleseren. Beskjær det til ytterveggene før import. Endringer forsvinner når siden lastes på nytt.</p></details>
+</main>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</html>
