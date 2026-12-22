@@ -11,9 +11,9 @@ Utforsk hvordan plassering av tilluft og avtrekk endrer en modellert luftstrøm 
 
 ## Bildeanalyse
 
-PNG, JPG og WebP behandles i nettleseren. Bruk en rett, lys tegning med mørke vegger og uten marger. Bildet normaliseres til 1080 × 720 piksler. Algoritmen finner sammenhengende horisontale og vertikale streker på minst 68 piksler. Standardfilteret krever minst fire parallelle piksler i tykkelsen. Veggene reduseres til senterlinjer på simuleringsnettet. Den ytterste rammen er allerede lukket av modellen.
+PNG, JPG og WebP behandles i nettleseren. Bruk en rett, lys tegning med mørke vegger og uten marger. Bildet normaliseres til 1080 × 720 piksler. Algoritmen finner sammenhengende horisontale og vertikale streker på minst 45 piksler. Standardfilteret krever minst fire parallelle piksler i tykkelsen. Veggene reduseres til senterlinjer på simuleringsnettet. Den ytterste rammen er allerede lukket av modellen.
 
-Mellomrom på 1–6 celler mellom veggsegmenter markeres som mulige åpninger. Rom telles ved å lukke disse midlertidig og finne sammenhengende flater. I simuleringen forblir de åpne. Metoden er regelbasert. Den identifiserer ikke dørtyper, vinduer, mål, faktiske ventiler eller romfunksjon. Skjeve streker, møbler, skravering, doble linjer og uregelmessige yttervegger kan gi feil. Eksemplene er syntetiske og det finnes ingen målt treffsikkerhet for virkelige bygninger.
+Mellomrom på 1–6 celler mellom veggsegmenter markeres som mulige åpninger. Rom telles ved å lukke disse midlertidig og finne sammenhengende flater. I simuleringen forblir de åpne. Metoden er regelbasert. Den identifiserer ikke dørtyper, vinduer, mål, faktiske ventiler eller romfunksjon. Skjeve streker, møbler, skravering, doble linjer og uregelmessige yttervegger kan gi feil. Se utviklingstesten nedenfor. Generell treffsikkerhet er ukjent.
 
 ## Modell og begrensninger
 
@@ -30,3 +30,16 @@ Bakgrunn og videre lesning
 ## Lokal kjøring
 
 Last ned prosjektet og åpne index.html i nettleseren. Kjør modelltestene med `node test.cjs` og bildetestene med `node recognition.test.cjs`. GitHub Pages publiserer fra roten på main.
+
+## Utviklingstest med to boligannonser
+
+Den manuelle tellingen omfatter adskilte innvendige soner, inkludert bad, gang og garderoberom. En åpen stue og spisestue regnes som én sone. Vinduer, ytterdører og balkong holdes utenfor. Tallparene viser soner / innvendige passasjer.
+
+| Plantegning | Manuell referanse | Tidligere, beskåret for hånd | Ny, automatisk utsnitt | Etter manuell sperring |
+|---|---|---|---|---|
+| [Stalsberg terrasse](https://www.finn.no/realestate/homes/ad.html?finnkode=456105682) | 5 / 4 | 2 / 2 | 5 / 4 | Ingen endring nødvendig for tellingen |
+| [Rælingen](https://www.finn.no/realestate/lettings/ad.html?finnkode=451666824) | 5 / 4 | 4 / 4 | 4 / 4 | 5 / 4 |
+
+Sammenligningen bruker forrige versjon (baa4a66) og den nye gjenkjenningen med standardinnstillinger på lokalt dekodede bilder på 1600 × 1200 piksler. Samme manuelle utsnitt i begge versjoner ga også 5 / 4 og 4 / 4 med ny kode. På Rælingen-tegningen ga den gamle metoden utslag ved et vindu i stedet for passasjen ved entréen. «Sperr område» kan brukes over nedre høyre hjørne utenfor leiligheten. Sperrede celler behandles som tette vegger og trekkes fra volumet. Kontroller alltid yttergrensen og bruk «Visk ut» ved behov.
+
+Begge tegningene ble brukt under utviklingen. Resultatene sier lite om andre tegninger. Riktig antall garanterer verken nøyaktig geometri eller fysisk riktig luftstrøm. Originalbildene følger ikke med i prosjektet.

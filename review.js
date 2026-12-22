@@ -22,15 +22,31 @@
     pen.strokeRect(80,240,150,300);pen.strokeRect(880,60,155,200)
     return sheet
   }
-  function start(img){
+  let frameImage,rgba,box,area=false
+  function raster(rect){
+    const [x,y,right,bottom]=rect
+    const sx=frameImage.width/1080,sy=frameImage.height/720
     ink.fillStyle='white';ink.fillRect(0,0,1080,720)
-    ink.drawImage(img,0,0,1080,720)
-    const pixels=ink.getImageData(0,0,1080,720).data
-    gray=new Uint8Array(1080*720)
-    for(let i=0;i<gray.length;i++){
-      const j=i*4
-      gray[i]=(pixels[j]*3+pixels[j+1]*6+pixels[j+2])/10
-    }
+    ink.imageSmoothingEnabled=false
+    ink.drawImage(frameImage,x*sx,y*sy,(right-x)*sx,(bottom-y)*sy,0,0,1080,720)
+    gray=PlanReader.sample(rgba,frameImage.width,frameImage.height,rect)
+  }
+  const full=[0,0,1080,720]
+  function start(img){
+    frameImage=document.createElement('canvas')
+    const scale=Math.min(1,3200/Math.max(img.width,img.height))
+    frameImage.width=Math.max(1,Math.round(img.width*scale))
+    frameImage.height=Math.max(1,Math.round(img.height*scale))
+    const context=frameImage.getContext('2d')
+    context.fillStyle='white'
+    context.fillRect(0,0,frameImage.width,frameImage.height)
+    context.drawImage(img,0,0,frameImage.width,frameImage.height)
+    rgba=context.getImageData(0,0,frameImage.width,frameImage.height).data
+    raster(full)
+    box=PlanReader.bounds(gray)
+    $('trim').checked=box.some((v,i)=>v!==full[i])
+    $('trim').disabled=!$('trim').checked
+    if($('trim').checked)raster(box)
     $('contrast').value=155
     $('thickness').value=4
     setMode(false)
@@ -46,7 +62,7 @@
   }
   function render(){
     const {groups,openings,connected}=PlanReader.analyze(draft)
-    $('counts').textContent=groups.length+' mulige rom · '+openings.length+' mulige åpninger · '+draft.size+' veggceller'
+    $('counts').textContent=groups.length+(groups.length===1?' mulig sone':' mulige soner')+' · '+openings.length+(openings.length===1?' mulig åpning':' mulige åpninger')
     $('feedback').textContent=!draft.size?'Ingen innervegger funnet. Juster filtrene eller tegn veggene selv.':
       !connected?'Adskilte områder. Kontroller om det mangler åpninger mellom rommene.':''
     $('accept').disabled=draft.size>N*.85
@@ -73,9 +89,11 @@
     for(const i of draft)fill(i,'#008779da')
     for(const gap of openings)for(const i of gap)fill(i,'#ffad28c9')
   }
-  function setMode(remove){
+  function setMode(remove,block=false){
+    area=block
+    $('block').setAttribute('aria-pressed',block)
     erase=remove
-    $('pen').setAttribute('aria-pressed',!erase)
+    $('pen').setAttribute('aria-pressed',!erase&&!area)
     $('rubber').setAttribute('aria-pressed',erase)
   }
   function editAt(e){
@@ -83,6 +101,15 @@
     const u=Math.max(0,Math.min(35,Math.floor((e.clientX-rect.left)*w/rect.width)))
     const v=Math.max(0,Math.min(23,Math.floor((e.clientY-rect.top)*h/rect.height)))
     let [x,y]=stroke.point||[u,v]
+    if(area){
+      stroke.point=[x,y]
+      draft=new Set(steps[steps.length-1])
+      for(let j=Math.min(y,v);j<=Math.max(y,v);j++){
+        for(let i=Math.min(x,u);i<=Math.max(x,u);i++)draft.add(j*w+i)
+      }
+      render()
+      return
+    }
     while(true){
       if(erase)draft.delete(y*w+x)
       else draft.add(y*w+x)
@@ -104,11 +131,14 @@
   }
   preview.onpointermove=e=>{if(stroke?.id===e.pointerId)editAt(e)}
   preview.onlostpointercapture=()=>{stroke=null}
+  $('trim').onchange=()=>{raster($('trim').checked?box:full);analyze()}
+  $('block').onclick=()=>setMode(false,true)
   $('pen').onclick=()=>setMode(false)
   $('rubber').onclick=()=>setMode(true)
   $('original').onclick=()=>{original=!original;render()}
   $('backStep').onclick=()=>{draft=steps.pop();original=false;render()}
   $('retry').onclick=$('contrast').oninput=$('thickness').onchange=analyze
+  modal.onclose=()=>{rgba=null;frameImage=null;stroke=null}
   $('cancel').onclick=()=>modal.close()
   $('accept').onclick=()=>{
     const free=Array.from({length:N},(_,i)=>i).filter(i=>!draft.has(i))

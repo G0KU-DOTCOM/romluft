@@ -47,7 +47,7 @@ dialog{width:min(800px,96%);border:0;border-radius:16px;padding:20px;color:#162b
 <button id="uploadBtn">＋ Analyser bilde</button><input hidden id="upload" type="file" accept="image/png,image/jpeg,image/webp">
 <button hidden id="remove">Fjern bilde</button>
 <button id="demo">Prøv bildeanalyse med eksempel</button>
-<p style="margin-top:8px">PNG, JPG eller WebP. Beskjær til ytterveggene. Rette vegger og mulige åpninger gjenkjennes lokalt.</p>
+<p style="margin-top:8px">PNG, JPG eller WebP. Sjekk automatisk beskjæring. Rette vegger og mulige åpninger gjenkjennes lokalt.</p>
 <hr>
 <div class="row"><h2>Luftmengde</h2><output id="flow"></output></div>
 <input type="range" min="10" max="600" step="10" value="180" id="q" aria-label="Balansert luftmengde i kubikkmeter per time">
@@ -63,23 +63,23 @@ dialog{width:min(800px,96%);border:0;border-radius:16px;padding:20px;color:#162b
 <p>Vi løser et potensialfelt på 36 × 24 celler med én kilde og ett sluk. Vegger blokkerer hele høyden. Luftskifte er tilluft delt på fritt volum, forutsatt bare uteluft. Jevnhet er kvadrert middelverdi av strømstyrken delt på middelverdien av kvadratene. En høy verdi betyr liten relativ variasjon. Forslaget rangerer et begrenset utvalg med én ventil flyttet om gangen.</p>
 <p>Dette er en skissemodell. Den beregner ikke faktisk luftkvalitet, CO₂, trekk eller smitterisiko. Ventiltype, kastelengde, temperatur, personer, møbler og trykkforhold kan endre bildet. Ikke bruk den til dimensjonering eller dokumentasjon av forskriftskrav. <a href="https://www.dibk.no/regelverk/byggteknisk-forskrift-tek17/13/i/13-1">DiBK om ventilasjon</a> · <a href="https://github.com/G0KU-DOTCOM/romluft">Kildekode</a></p>
 <p>Bildeanalysen leter etter lange vannrette og loddrette streker. Tallene viser sammenhengende flater når mulige døråpninger lukkes midlertidig. Simuleringen holder åpningene åpne. Skrå vegger, møbler og målstreker kan gi feil. Yttergrensen er alltid et tett rektangel.</p>
-<p>Bildet behandles lokalt i nettleseren. Beskjær det til ytterveggene før import. Endringer forsvinner når siden lastes på nytt.</p></details>
+<p>Bildet behandles lokalt i nettleseren. Kontroller at beskjæringen følger ytterveggene. Endringer forsvinner når siden lastes på nytt.</p></details>
 </main>
 <dialog id="review" aria-labelledby="reviewTitle">
 <div class="row"><h2 id="reviewTitle">Kontroller plantegningen</h2><button id="cancel">Avbryt</button></div>
 <p id="counts" aria-live="polite"></p>
 <div class="row" style="margin:10px 0"><label>Grense for lyse streker <input type="range" id="contrast" min="50" max="235" value="155"></label>
 <label>Strektykkelse<select id="thickness"><option value="4">Normal</option><option value="1">Ta med tynne</option><option value="8">Bare kraftige</option></select></label>
-<button id="original">Vis original</button></div>
+<label><input type="checkbox" style="width:auto" id="trim"> Automatisk utsnitt</label><button id="original">Vis original</button></div>
 <canvas width="1080" height="720" id="preview" aria-label="Forhåndsvisning av vegger, åpninger og rom"></canvas>
 <p style="margin:10px 0"><span style="color:#006961">▰ Vegg</span>　<span style="color:#9c5000">▰ Mulig åpning</span>　Tall viser mulige rom.</p>
-<div class="row"><button id="pen">Tegn vegg</button><button id="rubber">Visk ut</button><button id="backStep">↶ Angre</button><button id="retry">Analyser på nytt</button></div>
+<div class="row"><button id="pen">Tegn vegg</button><button id="rubber">Visk ut</button><button id="block">Sperr område</button><button id="backStep">↶ Angre</button><button id="retry">Analyser på nytt</button></div>
 <p id="feedback" role="status"></p>
-<p>Kontroller dører, vinduer og åpninger. Justering av filtre starter analysen på nytt. Ved import erstattes gjeldende plan og angrehistorikk. Angi faktiske mål etterpå.</p>
+<p>Bruk «Sperr område» og dra en firkant over uteareal. Sjekk dører og vinduer. Endring av utsnitt eller filtre starter analysen på nytt. Ved import erstattes gjeldende plan og angrehistorikk. Angi faktiske mål etterpå.</p>
 <button id="accept" class="primary">Bruk plantegningen</button>
 </dialog>
-<script src="recognition.js"></script>
+<script src="recognition.js?v=3"></script>
 <script src="model.js"></script>
 <script src="app.js?v=2"></script>
-<script src="review.js"></script>
+<script src="review.js?v=3"></script>
 </html>
