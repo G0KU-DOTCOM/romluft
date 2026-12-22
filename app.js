@@ -77,30 +77,14 @@ controls.forEach(el=>el.onchange=()=>{
   controls.forEach(e=>e.value=Math.min(+e.max,Math.max(+e.min,+e.value||+e.defaultValue)))
   refresh()
 })
-$('plan').onchange=preset
+$('plan').onchange=()=>{bg=null;$('remove').hidden=true;preset()}
 $('reset').onclick=()=>{
   controls.concat($('q')).forEach(e=>e.value=e.defaultValue)
   $('plan').selectedIndex=0
   $('remove').click()
   preset()
 }
-$('upload').onchange=async e=>{
-  const file=e.target.files[0]
-  if(!file)return
-  e.target.value=''
-  try{
-    if(!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error()
-    const img=await createImageBitmap(file)
-    bg?.close()
-    bg=img
-    $('remove').hidden=false
-    $('plan').selectedIndex=1
-    preset()
-    tool(3)
-    $('notice').textContent='Sett målene og tegn veggene. La det være åpninger ved dører.'
-  }catch{$('notice').textContent='Bildet kunne ikke leses. Prøv PNG eller JPG.'}
-}
-$('remove').onclick=()=>{bg?.close();bg=null;$('remove').hidden=true;refresh()}
+$('remove').onclick=()=>{bg=null;$('remove').hidden=true;refresh()}
 function index(e){
   const r=canvas.getBoundingClientRect()
   return Math.min(35,Math.max(0,Math.floor((e.clientX-r.left)*36/r.width)))+
