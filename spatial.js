@@ -25,7 +25,7 @@ details p{margin:8px 0;max-width:930px}details{margin:12px 0}summary{font-size:1
 @media(max-width:900px){main{grid-template-columns:1fr}article,aside,dialog{padding:10px}#stage{padding:12px}.tools button{padding:7px}.stats b{font-size:15px}}
 </style>
 <dialog aria-labelledby="title">
-<header><h1 id="title">Lokalt CO₂-kart</h1><button id="save">Lagre plan</button><label class="file">Åpne plan<input id="load" hidden type="file" accept=".json"></label><button id="report">Last ned rapport</button><button id="close">Lukk ×</button></header>
+<header><h1 id="title">Lokalt CO₂-kart</h1><button id="save">Lagre plan</button><label class="file">Åpne plan<input id="load" hidden type="file" accept=".json"></label><button id="csv">Tidsserie (CSV)</button><button id="report">Last ned rapport</button><button id="close">Lukk ×</button></header>
 <main><article>
 <div class="row"><h2 id="people"></h2><button id="undo">↶ Angre</button></div>
 <div id="tools" class="tools"></div>
@@ -66,7 +66,7 @@ details p{margin:8px 0;max-width:930px}details{margin:12px 0}summary{font-size:1
 <p>Elever har nummer. L er lærer, T er tilluft, A er avtrekk og V er vindu. Plassene nummereres på nytt når du fjerner elever. Ventilene fordeler luftmengden likt innen hver type.</p>
 <p>Modellen beregner transport med luftstrøm og antatt blanding mellom tilstøtende ruter. Utslipp fordeles over plassen og direkte naboer. Vegger er tette i hele høyden. Et åpent vindu gir lokal utskifting med uteluft uten simulering av vindtrykk eller gjennomtrekk. Områder uten forbindelse til anlegget får ingen mekanisk ventilasjon.</p>
 <p>Halvminuttssteg og 36 × 24 ruter gir usikkerhet ved små forskjeller og kortvarige topper. Kartet beskriver verken pustesonen, varme, reell kastelengde, trekk eller smitterisiko. 1 000 ppm er en veiledende referanse for skolemiljøet. <a href="https://www.helsedirektoratet.no/veiledere/helse-og-miljo-i-barnehager-skoler-skolefritidsordninger/miljo-og-helsekrav-til-virksomheter-5-14" target="_blank" rel="noopener">Helsedirektoratet</a></p>
-<p>Kartet er en kopi. Lagre før du lukker. JSON-filen inneholder geometri og innstillinger uten bakgrunnsbilde. Rapporten inneholder kart med eventuell bakgrunn. Alt behandles i nettleseren.</p>
+<p>Kartet er en kopi. Lagre før du lukker. CSV viser konsentrasjonen på plassen også når eleven er ute. JSON-filen inneholder geometri og innstillinger uten bakgrunnsbilde. Rapporten inneholder kart med eventuell bakgrunn. Alt behandles i nettleseren.</p>
 </details></dialog>`
  const q=id=>root.getElementById(id),dialog=root.querySelector('dialog'),map=q('map'),pen=map.getContext('2d')
  const keys=Spatial.kinds
@@ -83,7 +83,7 @@ details p{margin:8px 0;max-width:930px}details{margin:12px 0}summary{font-size:1
  function stop(){clearInterval(timer);timer=null;q('play').textContent='▷ Spill av'}
  function kill(){worker?.terminate();worker=null;clearTimeout(job);q('search').textContent='Test plasseringer'}
  function enable(){
-   for(const id of ['play','pin','report','time'])q(id).disabled=!data
+   for(const id of ['play','pin','report','time','csv'])q(id).disabled=!data
    q('search').disabled=!data||!p.base||!p.students.length||!!data.isolated
    q('highest').disabled=!data?.ranking.length
    q('undo').disabled=!stack.length
@@ -264,7 +264,7 @@ details p{margin:8px 0;max-width:930px}details{margin:12px 0}summary{font-size:1
  function inspect(i){setTool('inspect');pick=i;draw()}
  q('highest').onclick=()=>inspect(data.ranking[0].i)
  q('list').onclick=e=>{if(e.target.dataset.index){inspect(+e.target.dataset.index);q('stage').scrollIntoView({block:'center'})}}
- q('pin').onclick=()=>{saved={p:copy(p),image,pick,data};enable();summary()}
+ q('pin').onclick=()=>{saved={p:copy(p),image,pick,data,minute:+q('time').value,photo:map.toDataURL()};enable();summary()}
  q('restore').onclick=()=>{remember();p=copy(saved.p);pick=saved.pick;image=saved.image;refresh()}
  q('search').onclick=()=>{
    if(worker){kill();q('advice').textContent='Søket ble stoppet.';return}
@@ -273,8 +273,9 @@ details p{margin:8px 0;max-width:930px}details{margin:12px 0}summary{font-size:1
  q('apply').onclick=()=>{
    const next=copy(p)
    next[proposal.k][0]=proposal.i
-   q('pin').click()
-   change(next,proposal.i)
+   const position=proposal.i
+   proposal=null;draw();q('pin').click()
+   change(next,position)
  }
  q('clear').onclick=()=>change({...p,students:[],staff:[]})
  q('fill').onclick=()=>{
@@ -306,9 +307,19 @@ details p{margin:8px 0;max-width:930px}details{margin:12px 0}summary{font-size:1
  function description(z){
    return z.students.length+' elever, '+z.staff.length+' lærere · '+[z.width,z.depth,z.height].join(' × ')+' m · '+z.base+' m³/h · '+z.inlets.length+' tilluft og '+z.outlets.length+' avtrekk. '+z.windows.length+' vinduer, '+({open:'åpne',closed:'lukket',break:'åpne i pausen'})[z.mode]+', '+z.windowFlow+' m³/h per åpent vindu. To timer à '+z.length+' min med '+z.pause+' min pause. '+(z.empty?'Alle går ut.':'Alle blir sittende.')+' Start '+z.initial+' ppm, ute '+z.outside+' ppm. Elev '+z.rate+' L/min, lærer 0,442 L/min. Blanding '+z.mix+' m²/s.'
  }
+ q('csv').onclick=()=>{
+   const rows=[['Minutt','Personer','Åpne vinduer','Snitt ppm',...p.students.map((i,j)=>'Elev '+(j+1)+' ppm')]]
+   data.frames.forEach((f,t)=>{
+     const occupied=!(pause(t)&&p.empty)
+     const open=p.mode==='open'||(p.mode==='break'&&pause(t))
+     rows.push([t,occupied?p.students.length+p.staff.length:0,open?p.windows.length:0,
+       Math.round(data.mean[t]),...p.students.map(i=>Math.round(f[i]))])
+   })
+   download('romluft-tidsserie.csv','\uFEFF'+rows.map(r=>r.join(';')).join('\r\n'),'text/csv;charset=utf-8')
+ }
  q('report').onclick=()=>{
    stop()
-   const page='<!doctype html><html lang="nb"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Romluft · CO₂-rapport</title><style>body{max-width:780px;margin:auto;padding:2%;font:15px/1.5 system-ui;color:#18364b}img,svg,table{width:100%}img{max-height:45vh;object-fit:contain}td,th{padding:6px;text-align:right;border-bottom:1px solid #cfdae4}tr{break-inside:avoid}h2{break-after:avoid}</style><h1>Romluft · CO₂ i planen</h1><p>'+description(p)+'</p><h2>'+q('clock').textContent+' · '+q('mean').textContent+' i snitt</h2><img alt="Kart" style="aspect-ratio:'+p.width+'/'+p.depth+'" src="'+map.toDataURL()+'"><p>Blått 400, turkis 800, gult 1 200, oransje 1 600, rødt fra 2 000 ppm. L er lærer, T tilluft, A avtrekk og V vindu.</p><p>'+q('probe').textContent+' · '+q('value').textContent+'</p>'+q('trend').outerHTML+'<p>Turkis viser snittet i planen, rød kurve viser valgt rute. Vannrett stiplet linje ved 1 000 ppm. Tid i minutter.</p><p>'+q('spread').textContent+'</p>'+(saved?'<h2>Husket oppsett</h2><p>'+description(saved.p)+'</p><p>'+q('comparison').textContent+'</p>':'')+'<p>Forenklet modell uten målevalidering. Høydeutjevnede verdier. Ikke bruk resultatet som grunnlag for dimensjonering eller helsevurderinger.</p><h2>Elevplasser i bruk</h2><table><tr><th>Elev</th><th>Tidssnitt (ppm)</th><th>Topp (ppm)</th></tr>'+data.ranking.map(r=>'<tr><td>'+tag('students',r.i)+'</td><td>'+fmt(r.avg)+'</td><td>'+fmt(r.peak)+'</td></tr>').join('')+'</table></html>'
+   const page='<!doctype html><html lang="nb"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Romluft · CO₂-rapport</title><style>body{max-width:780px;margin:auto;padding:2%;font:15px/1.5 system-ui;color:#18364b}img,svg,table{width:100%}img{max-height:45vh;object-fit:contain}td,th{padding:6px;text-align:right;border-bottom:1px solid #cfdae4}tr{break-inside:avoid}h2{break-after:avoid}</style><h1>Romluft · CO₂ i planen</h1><p>'+description(p)+'</p><h2>'+q('clock').textContent+' · '+q('mean').textContent+' i snitt</h2><img alt="Kart" style="aspect-ratio:'+p.width+'/'+p.depth+'" src="'+map.toDataURL()+'"><p>Blått 400, turkis 800, gult 1 200, oransje 1 600, rødt fra 2 000 ppm. L er lærer, T tilluft, A avtrekk og V vindu.</p><p>'+q('probe').textContent+' · '+q('value').textContent+'</p>'+q('trend').outerHTML+'<p>Turkis viser snittet i planen, rød kurve viser valgt rute. Vannrett stiplet linje ved 1 000 ppm. Tid i minutter.</p><p>'+q('spread').textContent+'</p>'+(saved?'<h2>Husket oppsett</h2><p>'+description(saved.p)+'</p><p>Kart ved '+saved.minute+' min.</p><img alt="Husket oppsett" style="aspect-ratio:'+saved.p.width+'/'+saved.p.depth+'" src="'+saved.photo+'"><p>'+q('comparison').textContent+'</p>':'')+'<p>Forenklet modell uten målevalidering. Høydeutjevnede verdier. Ikke bruk resultatet som grunnlag for dimensjonering eller helsevurderinger.</p><h2>Elevplasser i bruk</h2><table><tr><th>Elev</th><th>Tidssnitt (ppm)</th><th>Topp (ppm)</th></tr>'+data.ranking.map(r=>'<tr><td>'+tag('students',r.i)+'</td><td>'+fmt(r.avg)+'</td><td>'+fmt(r.peak)+'</td></tr>').join('')+'</table></html>'
    download('romluft-rapport.html',page,'text/html;charset=utf-8')
  }
  const launch=document.getElementById('localMap')

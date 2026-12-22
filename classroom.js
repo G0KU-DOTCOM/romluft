@@ -107,6 +107,7 @@ el('off').onclick=()=>{
   room()
 }
 for(const input of document.querySelectorAll('input[type=number],input[type=checkbox]')){
+  if(input.closest('#measure'))continue
   input.onchange=()=>{
     if(input.type==='number')input.value=number(input.id)
     if(input.id==='duration'){el('minute').max=2*number('duration')+number('pauseTime');el('minute').value=number('duration')}
@@ -130,3 +131,5 @@ el('resetClass').onclick=()=>{
 }
 document.querySelector('a[href="#about"]').onclick=()=>el('about').open=true
 el('students').oninput()
+
+el('measureLink').onclick=()=>el('measure').open=true

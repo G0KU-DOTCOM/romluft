@@ -50,7 +50,7 @@ i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px
 <div class="row"><h2>Uteluft</h2><button id="off">Slå av anlegget</button></div>
 <div class="fields"><label>Ventilasjon (m³/h)<input type="number" id="base" min="0" max="5000" value="350"></label><label>Tillegg per åpent vindu (m³/h)<input type="number" id="windowFlow" min="0" max="2000" value="300"></label></div>
 <p id="air"></p>
-<p>Vindusluft er et anslag. Prøv flere verdier for å se hvor følsomt resultatet er.</p>
+<p>Vindusluft er et anslag. <a href="#measure" id="measureLink">Bruk egne målinger ↓</a></p>
 <hr>
 <h2>Rom og timeplan</h2>
 <div class="fields"><label>Bredde (m)<input type="number" id="cw" min="2" max="30" step=".1" value="9"></label><label>Dybde (m)<input type="number" id="cd" min="2" max="30" step=".1" value="6"></label><label>Høyde (m)<input type="number" id="ch" min="2" max="10" step=".1" value="3"></label></div>
@@ -73,12 +73,21 @@ i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px
 <p>Eksempelverdier for et tenkt klasserom. Alle plasser bidrar likt innenfor hver gruppe. Grafen viser gjennomsnittet for hele rommet.</p>
 </section>
 </div>
+<details id="measure"><summary>Anslå vindusluft fra egne CO₂-målinger</summary>
+<p id="space"></p>
+<p>Bruk to perioder etter at alle har forlatt rommet. Registrer det naturlige fallet i CO₂ med samme sensor, først med lukkede vinduer og deretter i et sammenlignbart forsøk med åpne vinduer. Bruk målt utendørsnivå. Unngå målinger rett ved vinduet. Ingen skal være i rommet under målingen.</p>
+<div class="fields"><label>Ute (ppm)<input id="ambient" type="number" min="300" max="1500" value="420"></label><label>Åpne vinduer i forsøk 2<input id="winNumber" type="number" min="1" max="4" value="2"></label></div>
+<h2>Lukkede vinduer</h2><div class="fields"><label>Start (ppm)<input id="c0" type="number" min="1" max="10000"></label><label>Slutt (ppm)<input id="c1" type="number" min="1" max="10000"></label><label>Minutter<input id="ct" type="number" min="1" max="360"></label></div><h2>Åpne vinduer</h2><div class="fields"><label>Start (ppm)<input id="o0" type="number" min="1" max="10000"></label><label>Slutt (ppm)<input id="o1" type="number" min="1" max="10000"></label><label>Minutter<input id="ot" type="number" min="1" max="360"></label></div>
+<p id="decayText" role="status"></p>
+<div class="bar"><button id="useDemo">Vis regneeksempel</button><button id="applyDecay" disabled>Bruk anslag i klasserommet</button></div>
+<p id="decayStatus" role="status"></p>
+<p>Metoden antar jevn blanding, stabilt utendørsnivå, konstant luftmengde og ingen CO₂-kilder. Små fall og sluttverdier nær utendørsnivået gir stor usikkerhet. Grunnluft inkluderer lekkasjer. Forskjellen fordeles likt mellom vinduene og gjelder bare ved lignende forhold. Mål flere ganger. <a href="https://www.cdph.ca.gov/Programs/CCDPHP/DEODC/EHLB/IAQ/CDPH%20Document%20Library/School_ventilation_and_filtration_ADA.pdf#page=27">Metodebeskrivelse fra CDPH</a></p></details>
 <details id="about"><summary>Forutsetninger, beregning og kilder</summary>
 <p>Klasserommet er en separat modell av ett rektangulært rom med jevn blanding. Plassene viser hvor mange som er til stede. Avstand til vindu og ventil påvirker ikke resultatet. Mål og luftmengder angis her uavhengig av plantegningen.</p>
 <p>Vi beregner CO₂ fra personenes utslipp og utveksling med uteluft. Uteluftmengden er ventilasjonsanleggets bidrag pluss valgt tillegg per åpent vindu. Uten åpningsbare vinduer blir tillegget null. Ukjent lekkasje må regnes inn i grunnluftmengden. Vind, temperatur, trekk og samspill mellom vinduer beregnes ikke.</p>
 <p>Elevens utslipp kan justeres for å utforske forskjeller i alder og aktivitet. En lærer er satt til 0,442 L/min. Modellen forutsetter konstante utslipp i hver periode. Sammenlign med lokale målinger før du trekker konklusjoner. Dette er et pedagogisk verktøy.</p>
 <p><a href="https://www.helsedirektoratet.no/veiledere/helse-og-miljo-i-barnehager-skoler-skolefritidsordninger/miljo-og-helsekrav-til-virksomheter-5-14">Helsedirektoratet om skolemiljø</a> · <a href="https://deepblue.lib.umich.edu/bitstream/handle/2027.42/138411/ina12384_am.pdf?sequence=2">Batterman mfl. om utslipp</a> · <a href="https://www.nist.gov/el/beed/nist-multizone-modeling/infiltration">NIST om luftutveksling</a></p></details>
 </main>
-<script src="co2.js"></script><script src="classroom.js"></script>
+<script src="co2.js"></script><script src="classroom.js?v=5"></script><script src="decay.js"></script><script src="decay-ui.js"></script>
 <script src="model.js"></script><script src="spatial-model.js"></script><script src="spatial.js"></script>
 </html>

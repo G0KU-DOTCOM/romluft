@@ -50,5 +50,15 @@ with webdriver.Chrome(options=options) as browser:
                 ready()
                 assert "Husket" in field("comparison").text
         field("close").click()
+        if path == "classroom.html":
+            browser.find_element(By.ID, "measureLink").click()
+            browser.find_element(By.ID, "useDemo").click()
+            browser.find_element(By.ID, "applyDecay").click()
+            assert browser.find_element(By.ID, "base").get_attribute("value") == "324"
+            assert browser.find_element(By.ID, "windowFlow").get_attribute("value") == "322"
+            browser.find_element(By.ID, "localMap").click()
+            ready()
+            assert field("windowFlow").get_attribute("value") == "322"
+            field("close").click()
         print(path, "passed")
 server.shutdown()

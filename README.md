@@ -70,3 +70,9 @@ Kartet har 36 × 24 kontrollvolumer med lik høyde. Beregningen bruker oppstrøm
 Blandingskoeffisienten 0,01 m²/s er en illustrativ innstilling. Plassverdiene inkluderer bidraget fra personen selv. Ingen modellering av pustesone, individuelle eksponeringer, varme, oppdrift, filter, vindtrykk eller diffusorstråler. Ingen målevalidering er utført. Bruk kartet til hypoteser og undersøk hvor følsomme resultatene er for antakelsene.
 
 Kjør `node spatial.test.cjs` for massebalanse, tett vegg, ventilplassering, vinduslufting, feiltilfeller og sammenligning med halvert tidssteg.
+
+### Egne målinger og etterprøving
+
+I klasserommet kan du anslå grunnluft og ekstra luft per åpent vindu fra to perioder med naturlig CO₂-fall i et tomt rom. Luftskifte per time er 60 ganger den naturlige logaritmen av forholdet mellom start- og sluttoverskudd over utendørsnivået, delt på minutter. Uteluftmengde er luftskiftet multiplisert med romvolum. Det forutsetter stabil drift, jevn blanding og ingen gjenværende kilder. Metoden gir et grovt anslag for rommet og validerer ikke lokal fordeling.
+
+Eksporter tidsserien som CSV fra kartet. Filen viser antall personer, åpne vinduer og anslått CO₂ per minutt i planen og på elevplassene. Bruk en annen måleperiode enn den du brukte for å anslå luftmengder hvis du vil teste hvor godt modellen treffer. Ved skifte av periode viser person- og vinduskolonnene tilstanden fra dette minuttet, mens CO₂ viser nivået ved selve overgangen.

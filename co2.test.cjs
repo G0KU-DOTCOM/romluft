@@ -16,3 +16,10 @@ const linear=lesson({...s,volume:100,teachers:0,pupils:4,base:0,empty:false},'cl
 near(linear.first,50);near(linear.above,50)
 near(lesson({...s,initial:1100,pupils:0,teachers:0,base:0},'closed').above,100)
 console.table([closed,open,air].map(({values,...stats})=>({...stats,after45:values[45]})))
+
+const estimateExchange=require('./decay.js')
+const pair={volume:162,outdoor:420,closed:[1420,420+1000/Math.E,30],open:[1420,420+1000/Math.E,10],count:2}
+const estimate=estimateExchange(pair)
+near(estimate.base,324)
+near(estimate.extra,324)
+for(const open of [[1000,420,10],[500,600,20],[1420,1200,30],[900,700,0]])assert.throws(()=>estimateExchange({...pair,open}))
