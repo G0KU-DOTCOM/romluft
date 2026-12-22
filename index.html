@@ -35,7 +35,7 @@ dialog{width:min(800px,96%);border:0;border-radius:16px;padding:20px;color:#162b
 <header><nav><svg width="36" height="36" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#007b73"/><path d="M7 13H18a4 4 0 1 0-4-4M7 18H26a3 3 0 1 0-3-3M8 23H19a3 3 0 1 1-3 3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg><strong>Romluft</strong><span>BETA</span><a href="#method" class="how">Om modellen ↗</a><a href="classroom.html" target="_blank" rel="noopener" style="background:#007b73;color:white;border-radius:8px;padding:9px 10px">Stresstest klasserom →</a></nav></header>
 <main>
 <section>
-<div class="row"><h1>Luftstrøm i plan</h1><button id="pause">Ⅱ &nbsp; Pause</button></div>
+<div class="row"><h1>Luftstrøm i plan</h1><button id="localMap" style="background:#007b73;color:white;border:0;padding:10px 14px">Lokalt CO₂-kart →</button><button id="pause">Ⅱ &nbsp; Pause</button></div>
 <div class="tools" id="tools"><button class="active">Flytt ventiler</button><button>Tilluft</button><button>Avtrekk</button><button>Tegn vegg</button><button>Visk ut</button><button id="undo" disabled>↶ Angre</button></div>
 <div id="board"><span id="wide"></span><span id="deep"></span><canvas width="1080" height="720" aria-label="Plantegning. Dra grønn tilluft og oransje avtrekk."></canvas></div>
 <div class="legend"><i class="dot"></i>Tilluft<i class="dot orange"></i>Avtrekk<span style="margin-left:auto">Svak</span><i class="scale"></i>Sterk</div>
@@ -83,4 +83,5 @@ dialog{width:min(800px,96%);border:0;border-radius:16px;padding:20px;color:#162b
 <script src="model.js"></script>
 <script src="app.js?v=2"></script>
 <script src="review.js?v=3"></script>
+<script src="spatial-model.js"></script><script src="spatial.js"></script>
 </html>

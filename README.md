@@ -51,3 +51,22 @@ Test 0–40 elever, 0–2 lærere og 0–4 vinduer gjennom to skoletimer med pau
 Modellen er separat fra 2D-planen og antar full omblanding. Med volum V i m³, utslipp G i L/min og uteluft Q i m³/h beregnes endringen i ppm per minutt som 1000 G/V + Q (C_ute − C)/(60 V). Løsningen er analytisk på hvert tidsintervall, også ved Q = 0. Klassens plassering påvirker bare antallet. Vindustillegget er en valgt antakelse per vindu. Ingen målinger, lekkasjer eller værdata hentes automatisk.
 
 1 000 ppm er et veiledende nivå i skoler. CO₂ alene måler ikke generell luftkvalitet. Resultatene er scenarioer og kan ikke brukes til å dokumentere krav eller fastsette forsvarlig kapasitet. Se kilder i appen. Kjør `node co2.test.cjs` for beregningstestene.
+
+## Lokalt CO₂-kart
+
+Velg **Lokalt CO₂-kart** fra [klasserommet](https://g0ku-dotcom.github.io/romluft/classroom.html) eller [plantegningen](https://g0ku-dotcom.github.io/romluft/). Kjør over HTTP(S) for å tillate beregning i en Web Worker. Lokalt kan du bruke `python3 -m http.server 8000` og åpne http://localhost:8000/.
+
+- Klasserommet overfører valgte personer, vinduer, luftmengder, mål og timer. Ventilplasseringene er eksempler. Plantegningen overfører vegger, ventiler, mål og eventuelt bakgrunnsbilde. Legg til personer og vinduer der.
+- Klikk på en markør med **Undersøk**, så på en ledig rute for å flytte den. Bruk **Vegg** for en tett skillevegg i full høyde. Ikke tegn lave møbler som tette vegger.
+- **Husk resultat** sammenligner med neste beregning. **Test plasseringer** prøver opptil 16 alternativer for første tilluft eller første avtrekk. Hensikten er å redusere høyeste tidssnitt ved en elevplass. Hold øvrige innstillinger like ved sammenligning. Små forskjeller kan skyldes numerikk.
+- Lagre en kopi som JSON før du lukker. HTML-rapporten kan åpnes i nettleser og skrives ut til PDF. Den inkluderer kartet og eventuell bakgrunn. Unngå å dele en sensitiv plantegning.
+
+### Beregningsmodell
+
+Den enkle klasseromsgrafen antar full omblanding. Kartet beregner i stedet høydeutjevnede lokale verdier. De to modellene kan gi forskjellige snitt fordi avtrekket i kartet fjerner luft med lokal konsentrasjon. Den opprinnelige 2D-visningen viser fremdeles én tilluft og ett avtrekk.
+
+Kartet har 36 × 24 kontrollvolumer med lik høyde. Beregningen bruker oppstrøms differanser for transport, sentrale differanser for blanding og implisitt Euler med 30 sekunders tidssteg. Luftstrømmen er en sum av potensialfelt for hvert ventilpar, med lik fordeling av totalmengden. Det antas at all tilluft kommer utenfra. Vinduer bytter luft lokalt i én rute. De endrer ikke trykkfeltet. Personer avgir CO₂ i egen og direkte tilstøtende frie ruter. Utslipp opphører i friminuttet dersom alle går ut.
+
+Blandingskoeffisienten 0,01 m²/s er en illustrativ innstilling. Plassverdiene inkluderer bidraget fra personen selv. Ingen modellering av pustesone, individuelle eksponeringer, varme, oppdrift, filter, vindtrykk eller diffusorstråler. Ingen målevalidering er utført. Bruk kartet til hypoteser og undersøk hvor følsomme resultatene er for antakelsene.
+
+Kjør `node spatial.test.cjs` for massebalanse, tett vegg, ventilplassering, vinduslufting, feiltilfeller og sammenligning med halvert tidssteg.
